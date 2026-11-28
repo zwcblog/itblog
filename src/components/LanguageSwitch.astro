@@ -1,0 +1,24 @@
+---
+import { locales, localizePath, getUi, type Locale } from '../i18n/ui';
+import { withBase } from '../utils/paths';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div class="lang-switch" role="group" aria-label="Language / 语言">
+  {
+    locales.map((l) => (
+      <a
+        href={withBase(localizePath(Astro.url.pathname, l))}
+        class:list={[{ active: l === locale }]}
+        aria-current={l === locale ? 'page' : undefined}
+      >
+        {getUi(l).langSwitch[l]}
+      </a>
+    ))
+  }
+</div>

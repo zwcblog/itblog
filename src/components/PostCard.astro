@@ -1,0 +1,24 @@
+---
+import { formatDate } from '../i18n/ui';
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../i18n/ui';
+import { withBase } from '../utils/paths';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  locale: Locale;
+}
+
+const { post, locale } = Astro.props;
+const [, slug] = post.id.split('/');
+---
+
+<li>
+  <h2>
+    <a href={withBase(`/${locale}/posts/${slug}/`)}>{post.data.title}</a>
+  </h2>
+  {post.data.description && <p class="desc">{post.data.description}</p>}
+  <time datetime={post.data.pubDate.toISOString()}>
+    {formatDate(post.data.pubDate, locale)}
+  </time>
+</li>

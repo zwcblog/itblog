@@ -1,0 +1,58 @@
+---
+import '../styles/global.css';
+import LanguageSwitch from '../components/LanguageSwitch.astro';
+import { getUi, type Locale } from '../i18n/ui';
+import { withBase } from '../utils/paths';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+}
+
+const { locale, title, description } = Astro.props;
+const t = getUi(locale);
+const siteTitle = title ? `${title} · ${t.siteTitle}` : t.siteTitle;
+const siteDescription = description ?? t.siteDescription;
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+const isHome = currentPath === withBase(`/${locale}`);
+const isAbout = currentPath === withBase(`/${locale}/about`);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={siteDescription} />
+    <title>{siteTitle}</title>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site-header">
+        <a class="brand" href={withBase(`/${locale}/`)}>{t.siteTitle}</a>
+        <nav>
+          <a href={withBase(`/${locale}/`)} class:list={[{ active: isHome }]}>
+            {t.nav.posts}
+          </a>
+          <a href={withBase(`/${locale}/about/`)} class:list={[{ active: isAbout }]}>
+            {t.nav.about}
+          </a>
+          <LanguageSwitch locale={locale} />
+        </nav>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <span>
+          © {new Date().getFullYear()} {t.siteTitle}. {t.footer.copyright}
+        </span>
+        <span>Powered by Astro</span>
+      </footer>
+    </div>
+  </body>
+</html>

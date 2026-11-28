@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { locales, getUi, formatDate, isLocale, type Locale } from '../../../i18n/ui';
+import { withBase } from '../../../utils/paths';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((post) => {
+    const [locale, slug] = post.id.split('/');
+    return { params: { locale, slug }, props: { post } };
+  });
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+const { locale: localeParam } = Astro.params;
+const locale: Locale = isLocale(localeParam ?? '') ? localeParam as Locale : 'zh';
+const t = getUi(locale);
+const { Content } = await render(post);
+---
+
+<Base locale={locale} title={post.data.title} description={post.data.description}>
+  <article class="prose">
+    <h1>{post.data.title}</h1>
+    <p class="meta">
+      {t.post.publishedOn} {formatDate(post.data.pubDate, locale)}
+    </p>
+    <Content />
+    <a class="back-link" href={withBase(`/${locale}/`)}>{t.post.back}</a>
+  </article>
+</Base>
